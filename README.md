@@ -1,6 +1,9 @@
 # DataMiner
 
-A small document-mining API built with FastAPI.
+A small document-mining API built with FastAPI. Takes a corpus of unstructured documents and performs basic 
+data analytics. 
+
+## Tech Stack
 
 ## Endpoints
 
