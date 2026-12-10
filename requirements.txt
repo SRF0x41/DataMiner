@@ -1,0 +1,51 @@
+# Core runtime dependencies (API + worker containers).
+# Every package here, plus all of its dependencies, is pre-downloaded in
+# offline/wheels/, so it installs with no internet. See docs/OFFLINE.md.
+# Trim freely: anything you remove still installs offline later; anything
+# you ADD that is not in offline/wheels/ will not.
+
+# --- Web / API ----------------------------------------------------------------
+fastapi[standard]            # FastAPI + uvicorn + httpx + python-multipart + jinja2 + email-validator + `fastapi` CLI
+pydantic-settings            # typed settings from env vars / .env files
+orjson                       # fast JSON serialization
+aiofiles                     # async file I/O (e.g. streaming uploads to disk)
+
+# --- Database -------------------------------------------------------------------
+sqlalchemy[asyncio]          # ORM + Core, sync and async
+sqlmodel                     # SQLAlchemy + Pydantic models (what the FastAPI docs use)
+alembic                      # schema migrations
+psycopg[binary,pool]         # PostgreSQL driver (v3), sync + async, with connection pool
+asyncpg                      # alternative high-performance async driver
+
+# --- Background jobs & caching --------------------------------------------------
+celery[redis]                # task queue (workers scale independently of the API)
+redis                        # cache, rate-limit counters, Celery broker
+
+# --- Document parsing -------------------------------------------------------------
+pypdf                        # pure-Python PDF reading + document metadata
+pdfplumber                   # layout-aware text and table extraction
+pymupdf<2                    # fast text extraction + page rendering for OCR (AGPL licensed); 2.x adds ~100 MB of ONNX layout models
+python-docx                  # .docx files
+beautifulsoup4               # HTML
+lxml                         # fast XML/HTML parser
+charset-normalizer           # detect text encodings
+filetype                     # sniff file types from magic bytes (no libmagic needed)
+
+# --- Metadata mining ----------------------------------------------------------------
+langdetect                   # language detection (set DetectorFactory.seed = 0 for repeatable results)
+yake                         # unsupervised keyword extraction
+scikit-learn                 # TF-IDF, clustering, classification
+
+# --- Calling other APIs -------------------------------------------------------------
+httpx                        # sync + async HTTP client
+tenacity                     # retries with backoff
+
+# --- Security -------------------------------------------------------------------------
+pyjwt                        # JSON Web Tokens
+pwdlib[argon2,bcrypt]        # password hashing
+
+# --- Operations -------------------------------------------------------------------------
+structlog                    # structured (JSON) logging
+prometheus-fastapi-instrumentator  # /metrics endpoint for Prometheus
+slowapi                      # rate limiting
+gunicorn                     # process manager (optional; uvicorn alone is fine in Kubernetes)

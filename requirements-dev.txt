@@ -1,0 +1,23 @@
+# Local development tools (Mac only; not needed inside containers).
+-r requirements.txt
+
+# --- Testing ------------------------------------------------------------------------
+pytest
+pytest-asyncio
+pytest-cov
+respx                        # mock outgoing httpx calls in tests
+asgi-lifespan                # run FastAPI startup/shutdown (lifespan) in async tests
+faker                        # generate fake data
+
+# --- Load testing -------------------------------------------------------------------
+locust                       # write load tests in Python, watch them in a web UI
+
+# --- Code quality --------------------------------------------------------------------
+ruff                         # linter + formatter
+mypy                         # static type checker
+
+# --- Interactive tools ---------------------------------------------------------------
+ipython
+pgcli                        # friendlier psql with autocomplete
+httpie                       # `http :8000/documents` from the terminal
+pandas                       # explore mined metadata

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Local databases (e.g. testing.db from the test suite)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Large offline assets and the document corpus (several GB).
+# See docs/OFFLINE.md and docs/DATASET.md for what lives here.
+offline/
+data/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

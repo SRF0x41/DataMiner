@@ -1,0 +1,26 @@
+# Optional, heavier libraries for later phases. Also pre-downloaded for
+# offline use (Mac and Linux containers).
+-r requirements.txt
+
+# --- Richer metadata / NLP -----------------------------------------------------------
+spacy                        # named entities (people, orgs, places, dates)
+en_core_web_sm               # spaCy English model; its wheel lives in offline/wheels (not on PyPI)
+nltk                         # classic NLP toolkit; data in offline/nltk_data
+dateparser                   # turn "March 3rd, 1952" into a date
+textstat                     # readability scores
+rapidfuzz                    # fast fuzzy string matching
+pytesseract                  # OCR for scanned PDFs; needs the tesseract binary (brew on the Mac, OCR base image in Docker)
+datasketch                   # MinHash / LSH near-duplicate detection at scale
+
+# --- Semantic search ------------------------------------------------------------------
+pgvector                     # vector column type for SQLAlchemy / psycopg
+model2vec                    # small, fast embedding model without PyTorch; model in offline/models
+
+# --- Other API styles to compare with REST ---------------------------------------------
+strawberry-graphql[fastapi]  # GraphQL
+grpcio                       # gRPC runtime
+grpcio-tools                 # gRPC code generator (protoc)
+sse-starlette                # Server-Sent Events (stream progress to clients)
+
+# --- Monitoring -------------------------------------------------------------------------
+flower                       # web UI for Celery workers and queues
