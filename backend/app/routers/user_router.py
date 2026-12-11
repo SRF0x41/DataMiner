@@ -16,8 +16,4 @@ router = APIRouter(
 # Create user
 @router.post("", status_code=http_status.HTTP_201_CREATED, response_model=None)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    password_hash = PasswordHash.recommended()
-    hashed = password_hash.hash(user.password)
-    password_hash.verify(user.password, hashed)
-
-    return {"username": user.username, "password": hashed}
+    return create_new_user(db, user)
