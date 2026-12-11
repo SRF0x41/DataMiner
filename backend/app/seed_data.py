@@ -2,7 +2,6 @@ from app.database import SessionLocal, engine
 from app.models.document import Document
 from datetime import date
 
-
 db = SessionLocal()
 
 db.add_all(
@@ -11,9 +10,9 @@ db.add_all(
             id=0,
             filename="file_1",
             source_type="PDF",
-            admitted_at=date(2026,12,10),
+            admitted_at=date(2026, 12, 10),
             word_count=64,
-            rel_path="database/documents/file_1.pdf"
+            rel_path="database/documents/file_1.pdf",
         )
     ]
 )

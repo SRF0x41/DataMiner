@@ -5,6 +5,7 @@ from app.database import SessionLocal
 
 # ===== DATABASE DEPENDENCIES =====
 
+
 def get_db():
     db = SessionLocal()
     try:

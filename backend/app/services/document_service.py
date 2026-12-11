@@ -1,13 +1,10 @@
 from docx import Document
-import pymupdf  
+import pymupdf
 import io
 from sqlalchemy.orm import Session
 from app.models.document import Document
 
-
-
-
-# ===== Ingest document and store to db ==== 
+# ===== Ingest document and store to db ====
 
 
 def _parse_pdf(doc_raw: bytes) -> str:
@@ -15,32 +12,30 @@ def _parse_pdf(doc_raw: bytes) -> str:
     with pymupdf.open(stream=doc_raw, filetype="pdf") as doc:
         for page in doc:
             text_chunks.append(page.get_text())
-            
+
     return "\n".join(text_chunks)
 
 
 def _parse_docx(doc_raw: bytes) -> str:
     doc = Document(io.BytesIO(doc_raw))
-    
+
     # Extract all body paragraphs
     paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
-    
+
     # Extract all tables as lists of rows
     tables = []
     for table in doc.tables:
-        table_data = [
-            [cell.text.strip() for cell in row.cells]
-            for row in table.rows
-        ]
+        table_data = [[cell.text.strip() for cell in row.cells] for row in table.rows]
         tables.append(table_data)
-        
+
     return "".join(paragraphs)
-       
+
+
 # In the future, build a method that yields text chunks into the db so its not all in memory
-def store_document(db: Session, filename: str, doc_raw:bytes):
-    
-    text:str = None
-    source_type:str = None
+def store_document(db: Session, filename: str, doc_raw: bytes):
+
+    text: str = None
+    source_type: str = None
     if doc_raw.startswith(b"%PDF"):
         text = _parse_pdf(doc_raw)
         source_type = "PDF"
@@ -49,17 +44,15 @@ def store_document(db: Session, filename: str, doc_raw:bytes):
         source_type = "DOCX"
     else:
         text = doc_raw.decode("utf-8")
-    
+
     doc = Document(
         filename=filename,
         source_type=source_type,
         word_count=len(text.split()),
-        rel_path=f"/documents/{filename}", 
+        rel_path=f"/documents/{filename}",
         text=text,
     )
-    db.add(doc)        # stage the new row in the session
-    db.commit()        # run the INSERT and commit the transaction
-    db.refresh(doc)    # reload from the DB so doc.id (and any DB defaults) are filled in
+    db.add(doc)  # stage the new row in the session
+    db.commit()  # run the INSERT and commit the transaction
+    db.refresh(doc)  # reload from the DB so doc.id (and any DB defaults) are filled in
     return doc
-    
-    

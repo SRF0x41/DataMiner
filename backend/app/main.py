@@ -3,13 +3,15 @@ from contextlib import asynccontextmanager
 from app.routers import documents
 from app.models import document
 from app.database import Base, engine
- 
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Runs once at startup 
+    # Runs once at startup
     Base.metadata.create_all(bind=engine)
     yield
     # runs at shutdowm
+
 
 app = FastAPI(lifespan=lifespan)
 

@@ -10,8 +10,7 @@ class DocumentCreate(BaseModel):
 class DocumentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
-    filename:str
-    source_type:str
-    word_count:int
-    rel_path:str
-    
+    filename: str
+    source_type: str
+    word_count: int
+    rel_path: str

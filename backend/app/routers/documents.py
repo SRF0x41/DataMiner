@@ -8,11 +8,13 @@ from sqlalchemy.orm import Session
 from app.dependencies import get_db
 
 
-
 from app.schemas.document import DocumentOut, DocumentCreate
+
 router = APIRouter(
-    prefix="/documents", tags=["documents"],
+    prefix="/documents",
+    tags=["documents"],
 )
+
 
 # file upload
 @router.post("", status_code=http_status.HTTP_201_CREATED, response_model=DocumentOut)
@@ -20,18 +22,17 @@ def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db))
     content = file.file.read()
     return store_document(db, file.filename, content)
 
-@router.get("",response_model=DocumentOut, status_code=http_status.HTTP_200_OK)
+
+@router.get("", response_model=DocumentOut, status_code=http_status.HTTP_200_OK)
 def get_documents():
     return {
         "id": 0,
         "filename": "document_one",
         "source_type": "PDF",
-        "admitted_at": date(2026,12,10),
+        "admitted_at": date(2026, 12, 10),
         "word_count": 256,
-        "rel_path":"/documents/document_one"
-        }
-    
-    
+        "rel_path": "/documents/document_one",
+    }
 
 
 # Search and get document by ID
@@ -40,7 +41,6 @@ def get_documents():
 #     return
 
 # Search and get document by file_name
-
 
 
 # # Store a document

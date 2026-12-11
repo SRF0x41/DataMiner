@@ -1,9 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-DATABASE_URL=(
-    "postgresql://dataminer@localhost:5432/dataminer"
-)
+DATABASE_URL = "postgresql://dataminer@localhost:5432/dataminer"
 
 engine = create_engine(
     DATABASE_URL,
@@ -15,6 +13,7 @@ SessionLocal = sessionmaker(
     autocommit=False,
     bind=engine,
 )
+
 
 class Base(DeclarativeBase):
     pass
