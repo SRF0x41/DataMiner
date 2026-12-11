@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from app.routers import documents
+from app.routers import documents, user_router
 from app.models import document
 from app.database import Base, engine
 
@@ -16,3 +16,4 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 app.include_router(documents.router)
+app.include_router(user_router.router)
