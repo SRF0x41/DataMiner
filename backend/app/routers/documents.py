@@ -1,8 +1,13 @@
 from alembic.util import status
-from fastapi import APIRouter, Response, UploadFile, File
+from fastapi import APIRouter, Response, UploadFile, File, Depends
 from fastapi import status as http_status
 from datetime import date
 from app.services.document_service import store_document
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from app.dependencies import get_db
+
+
 
 from app.schemas.document import DocumentOut, DocumentCreate
 router = APIRouter(
@@ -10,12 +15,10 @@ router = APIRouter(
 )
 
 # file upload
-@router.post("",status_code=http_status.HTTP_201_CREATED, response_model=None)
-async def upload_document(file: UploadFile = File(...)):
-    content = await file.read()
-    store_document(content)
-    return {"filename": file.filename, "size": len(content)} 
-# Search and fetch a document
+@router.post("", status_code=http_status.HTTP_201_CREATED, response_model=DocumentOut)
+def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    content = file.file.read()
+    return store_document(db, file.filename, content)
 
 @router.get("",response_model=DocumentOut, status_code=http_status.HTTP_200_OK)
 def get_documents():

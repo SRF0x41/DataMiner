@@ -12,4 +12,6 @@ class Document(Base):
     word_count: Mapped[int] = mapped_column(Integer)
     rel_path: Mapped[str] = mapped_column(String)
     
+    text: Mapped[str] = mapped_column(String)
+    
     
