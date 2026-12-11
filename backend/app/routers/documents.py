@@ -2,7 +2,11 @@ from alembic.util import status
 from fastapi import APIRouter, Response, UploadFile, File, Depends
 from fastapi import status as http_status
 from datetime import date
-from app.services.document_service import store_document
+from app.services.document_service import (
+    store_document,
+    get_document_by_id,
+    get_document_by_filename,
+)
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from app.dependencies import get_db
@@ -23,16 +27,17 @@ def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db))
     return store_document(db, file.filename, content)
 
 
+@router.get(
+    "/{document_id}", response_model=DocumentOut, status_code=http_status.HTTP_200_OK
+)
+def get_document_id(document_id: int, db: Session = Depends(get_db)):
+    return get_document_by_id(db, document_id)
+
+
+# Get document by matching filename
 @router.get("", response_model=DocumentOut, status_code=http_status.HTTP_200_OK)
-def get_documents():
-    return {
-        "id": 0,
-        "filename": "document_one",
-        "source_type": "PDF",
-        "admitted_at": date(2026, 12, 10),
-        "word_count": 256,
-        "rel_path": "/documents/document_one",
-    }
+def get_document_filename_strict(filename: str, db: Session = Depends(get_db)):
+    return get_document_by_filename(db, filename)
 
 
 # Search and get document by ID
