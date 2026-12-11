@@ -124,7 +124,7 @@ Do these roughly in order. For each one, record RPS, p50, p95, error rate and a 
 |---|---|---|---|
 | 1 | Baseline | 1 worker, no extra indexes | your starting numbers |
 | 2 | Block the event loop | `time.sleep(0.2)` (or a PDF parse) in an `async def` endpoint vs a `def` endpoint, while watching an *unrelated* endpoint's p95 | why blocking code inside `async def` hurts everyone |
-| 3 | Grow the data | load the 4,898 abstracts ×10 (~49k rows) row by row vs with `COPY` | bulk loading; data size changes everything |
+| 3 | Grow the data | load the 28,302 NTSB narratives (~180 MB) row by row vs with `COPY`, then ×2 for ~57k rows | bulk loading; data size changes everything |
 | 4 | Index the search | search before and after a GIN index on the `tsvector`, checking `EXPLAIN ANALYZE` | usually the biggest single win |
 | 5 | Deep pagination | `OFFSET 40000` vs a keyset cursor | why deep `OFFSET` gets slow |
 | 6 | Workers | 1 → 2 → 4 workers | scaling out with processes, and where it stops helping (CPU, database) |

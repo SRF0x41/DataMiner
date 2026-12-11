@@ -84,7 +84,7 @@ Phases 1–7 run on the Mac with nothing but Python and PostgreSQL. [API_GUIDE.m
   - filters: source, domain, type, date range
   - pagination
   - `GET /documents/{id}/content`, which downloads the original file
-  - the 4,898 bulk abstracts, loaded too
+  - the bulk data, loaded too: 5,996 FAA AD abstracts and 28,302 NTSB accident narratives
 - **Learn:**
   - Postgres full-text search: `tsvector`, `websearch_to_tsquery`, `ts_rank`, `ts_headline`
   - generated columns and GIN indexes

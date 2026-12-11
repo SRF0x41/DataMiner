@@ -253,7 +253,7 @@ That document is your contract with clients, and client SDKs can be generated fr
 
 ## 14. Calling other APIs
 
-Your API will depend on others someday. For a working example, see how `offline/tools/fetch_corpus.py` downloaded from arXiv, the SEC, PLOS and NASA. Good clients do the following:
+Your API will depend on others someday. For a working example, see how `offline/tools/fetch_corpus.py` downloads from the NTSB, NASA, the Federal Register and arXiv. Good clients do the following:
 
 - **Always set timeouts,** e.g. `httpx.Timeout(10.0, connect=5.0)`. A missing timeout is how one slow dependency takes everything down.
 - **Reuse one client,** which pools connections. Create it at startup (lifespan) and close it at shutdown.
