@@ -40,17 +40,17 @@ def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db))
 
 
 # List all the documents
-@router.get("", response_model=ListDocuments, status_code=http_status.HTTP_200_OK)
+@router.get("/directory", response_model=ListDocuments, status_code=http_status.HTTP_200_OK)
 def list_documents(
     limit: int = Query(20, ge=1, le=100),
-    offset: int = Query(0, 0),
+    offset: int = Query(0),
     db: Session = Depends(get_db),
 ):
     return list_documents_by_name(db, offset, limit)
 
 
 # Get document by matching filename
-@router.get("", response_model=DocumentOut, status_code=http_status.HTTP_200_OK)
+@router.get("/by-filename", response_model=DocumentOut, status_code=http_status.HTTP_200_OK)
 def get_document_filename_strict(filename: str, db: Session = Depends(get_db)):
     return get_document_by_filename(db, filename)
 
