@@ -49,7 +49,9 @@ def test_create_duplicate_username_returns_409(client):
 def test_login_returns_a_token_for_the_user(client):
     create_user(client, username="sergio", password="hunter2")
 
-    res = client.post("/users/token", json={"username": "sergio", "password": "hunter2"})
+    res = client.post(
+        "/users/token", json={"username": "sergio", "password": "hunter2"}
+    )
 
     assert res.status_code == 200
     body = res.json()

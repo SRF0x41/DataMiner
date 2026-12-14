@@ -35,7 +35,9 @@ def engine():
     # connection; otherwise each new connection would get its own empty database.
     engine = create_engine(
         "sqlite://",
-        connect_args={"check_same_thread": False},  # TestClient runs the app in another thread
+        connect_args={
+            "check_same_thread": False
+        },  # TestClient runs the app in another thread
         poolclass=StaticPool,
     )
     Base.metadata.create_all(engine)

@@ -140,13 +140,20 @@ def test_directory_pages_in_upload_order(client):
     first = client.get("/documents/directory", params={"limit": 2, "offset": 0}).json()
     second = client.get("/documents/directory", params={"limit": 2, "offset": 2}).json()
 
-    assert first == {"total": 3, "limit": 2, "offset": 0, "doc_names": ["c.txt", "a.txt"]}
+    assert first == {
+        "total": 3,
+        "limit": 2,
+        "offset": 0,
+        "doc_names": ["c.txt", "a.txt"],
+    }
     assert second == {"total": 3, "limit": 2, "offset": 2, "doc_names": ["b.txt"]}
 
 
 @pytest.mark.parametrize("limit", [0, 101])
 def test_directory_limit_out_of_range_returns_422(client, limit):
-    assert client.get("/documents/directory", params={"limit": limit}).status_code == 422
+    assert (
+        client.get("/documents/directory", params={"limit": limit}).status_code == 422
+    )
 
 
 # ===== GET /documents/by-filename =====

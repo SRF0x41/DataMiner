@@ -34,8 +34,6 @@ def store_document(db: Session, filename: str, doc_raw: bytes):
     EXTENSIONS = {"PDF": ".pdf", "DOCX": ".docx", "TXT": ".txt"}
     rel_path = f"{uuid.uuid4().hex}{EXTENSIONS[source_type]}"
 
-   
-
     doc = Document(
         filename=filename,
         source_type=source_type,
@@ -89,6 +87,17 @@ def _parse_docx(doc_raw: bytes) -> str:
 
 # Delete document by filename
 def delete_document_by_filename(db: Session, filename: str) -> bool:
+    # Deleting from path
+    stmt = select(Document.rel_path).where(Document.filename == filename)
+    doc_path = db.scalars(stmt).first()
+
+    if not doc_path:
+        return False
+
+    path = STORAGE_DIR / doc_path
+    path.unlink(missing_ok=True)
+
+    # Deleting from database
     stmt = delete(Document).where(Document.filename == filename)
     result = db.execute(stmt)
     db.commit()

@@ -36,7 +36,9 @@ def test_store_document_returns_none_for_duplicate_filename(db_session, storage_
     assert len(list(storage_dir.iterdir())) == 1
 
 
-def test_store_document_removes_file_when_commit_fails(db_session, storage_dir, monkeypatch):
+def test_store_document_removes_file_when_commit_fails(
+    db_session, storage_dir, monkeypatch
+):
     def broken_commit():
         raise RuntimeError("database went away")
 
