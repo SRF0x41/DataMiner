@@ -1,17 +1,23 @@
-from docx import Document
+from app.models.document import Document
 import pymupdf
 import io
 from sqlalchemy.orm import Session
 from app.models.document import Document
-from sqlalchemy import delete, func, select
-
+from sqlalchemy import delete, exists, func, select
+import uuid
 from app.schemas.document import ListDocuments
+from app.config import STORAGE_DIR
 
 # ===== Ingest document and store to db ====
 
 
 # In the future, build a method that yields text chunks into the db so its not all in memory
 def store_document(db: Session, filename: str, doc_raw: bytes):
+
+    # Check to see if the filename is already in the db
+    already_there = db.scalar(select(exists().where(Document.filename == filename)))
+    if already_there:
+        return None
 
     text: str = None
     source_type: str = None
@@ -25,16 +31,26 @@ def store_document(db: Session, filename: str, doc_raw: bytes):
         source_type = "TXT"
         text = doc_raw.decode("utf-8")
 
+    EXTENSIONS = {"PDF": ".pdf", "DOCX": ".docx", "TXT": ".txt"}
+    rel_path = f"{uuid.uuid4().hex}{EXTENSIONS[source_type]}"
+
+   
+
     doc = Document(
         filename=filename,
         source_type=source_type,
         word_count=len(text.split()),
-        rel_path=f"/documents/{filename}",
+        rel_path=rel_path,
         text=text,
     )
-    db.add(doc)  # stage the new row in the session
-    db.commit()  # run the INSERT and commit the transaction
-    db.refresh(doc)  # reload from the DB so doc.id (and any DB defaults) are filled in
+    try:
+        path = STORAGE_DIR / rel_path
+        path.write_bytes(doc_raw)
+        db.add(doc)
+        db.commit()
+    except Exception:
+        path.unlink(missing_ok=True)  # don't leave an orphaned file behind
+        raise
     return doc
 
 

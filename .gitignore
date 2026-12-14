@@ -38,3 +38,6 @@ data/
 .idea/
 .vscode/
 *.swp
+
+# Storage of pdfs
+/storage
