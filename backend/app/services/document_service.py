@@ -3,7 +3,9 @@ import pymupdf
 import io
 from sqlalchemy.orm import Session
 from app.models.document import Document
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
+
+from app.schemas.document import ListDocuments
 
 # ===== Ingest document and store to db ====
 
@@ -20,6 +22,7 @@ def store_document(db: Session, filename: str, doc_raw: bytes):
         text = _parse_docx(doc_raw)
         source_type = "DOCX"
     else:
+        source_type = "TXT"
         text = doc_raw.decode("utf-8")
 
     doc = Document(
@@ -65,4 +68,29 @@ def _parse_docx(doc_raw: bytes) -> str:
         table_data = [[cell.text.strip() for cell in row.cells] for row in table.rows]
         tables.append(table_data)
 
-    return "".join(paragraphs)
+    return "\n".join(paragraphs)
+
+
+# Delete document by filename
+def delete_document_by_filename(db: Session, filename: str) -> bool:
+    stmt = delete(Document).where(Document.filename == filename)
+    result = db.execute(stmt)
+    db.commit()
+
+    if result.rowcount > 0:
+        return True
+    return False
+
+
+# List documents by name
+def list_documents_by_name(db: Session, offset: int, limit: int) -> ListDocuments:
+    stmt = select(Document.filename).order_by(Document.id).offset(offset).limit(limit)
+    total = db.scalar(select(func.count()).select_from(Document))
+    names = db.scalars(stmt).all()
+
+    return ListDocuments(
+        total=total,
+        limit=limit,
+        offset=offset,
+        doc_names=names,
+    )

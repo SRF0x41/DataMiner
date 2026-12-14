@@ -13,6 +13,24 @@ async def lifespan(app: FastAPI):
     # runs at shutdowm
 
 
+"""
+Preliminary API contract 
+
+Document store 
+
+Document retrival by id, name
+
+User create and login 
+
+
+
+
+
+
+
+"""
+
+
 app = FastAPI(lifespan=lifespan)
 
 app.include_router(documents.router)
