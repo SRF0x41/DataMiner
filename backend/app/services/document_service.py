@@ -1,12 +1,15 @@
-from app.models.document import Document
+from docx import Document as DocxDocument  # python-docx, renamed so it doesn't clash with the model
 import pymupdf
 import io
+import logging
 from sqlalchemy.orm import Session
 from app.models.document import Document
-from sqlalchemy import delete, exists, func, select
+from sqlalchemy import exists, func, select
 import uuid
 from app.schemas.document import ListDocuments
 from app.config import STORAGE_DIR
+
+logger = logging.getLogger(__name__)
 
 # ===== Ingest document and store to db ====
 
@@ -71,7 +74,7 @@ def _parse_pdf(doc_raw: bytes) -> str:
 
 
 def _parse_docx(doc_raw: bytes) -> str:
-    doc = Document(io.BytesIO(doc_raw))
+    doc = DocxDocument(io.BytesIO(doc_raw))
 
     # Extract all body paragraphs
     paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
@@ -87,24 +90,27 @@ def _parse_docx(doc_raw: bytes) -> str:
 
 # Delete document by filename
 def delete_document_by_filename(db: Session, filename: str) -> bool:
-    # Deleting from path
-    stmt = select(Document.rel_path).where(Document.filename == filename)
-    doc_path = db.scalars(stmt).first()
-
-    if not doc_path:
+    doc = get_document_by_filename(db, filename)
+    if doc is None:
         return False
 
-    path = STORAGE_DIR / doc_path
-    path.unlink(missing_ok=True)
+    path = (STORAGE_DIR / doc.rel_path).resolve()
 
-    # Deleting from database
-    stmt = delete(Document).where(Document.filename == filename)
-    result = db.execute(stmt)
+    # Row first: if the commit fails, the file is still on disk, so no row
+    # ever points at a missing file. The worst case is an orphaned file.
+    db.delete(doc)
     db.commit()
 
-    if result.rowcount > 0:
+    # Never delete anything outside the storage folder, even if rel_path is bad.
+    if not path.is_relative_to(STORAGE_DIR):
+        logger.warning("refusing to delete %s: outside %s", path, STORAGE_DIR)
         return True
-    return False
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as e:
+        # The document is already gone from the DB, so the delete succeeded.
+        logger.warning("could not delete %s: %s", path, e)
+    return True
 
 
 # List documents by name

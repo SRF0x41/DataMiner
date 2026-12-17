@@ -101,3 +101,6 @@ def get_document_file(document_id: int, db: Session = Depends(get_db)):
 def delete_document(filename: str, db: Session = Depends(get_db)):
     if delete_document_by_filename(db, filename):
         return Response(status_code=http_status.HTTP_204_NO_CONTENT)
+    raise HTTPException(
+        status_code=http_status.HTTP_404_NOT_FOUND, detail="Document not found"
+    )

@@ -100,6 +100,26 @@ export const api = {
     return request(`/documents?filename=${enc(filename)}`, { method: 'DELETE' })
   },
 
+  // GET /analytics -> {document_count, analyses: [{kind, title, description, latest_run, last_success}]}
+  getAnalyticsOverview() {
+    return request('/analytics')
+  },
+
+  // POST /analytics/{kind}/runs -> 202 with the new run (409 if one is already running)
+  startAnalysis(kind) {
+    return request(`/analytics/${enc(kind)}/runs`, { method: 'POST' })
+  },
+
+  // GET /analytics/{kind} -> latest successful run, including its result
+  getAnalysisResult(kind) {
+    return request(`/analytics/${enc(kind)}`)
+  },
+
+  // GET /analytics/search?q=&limit=
+  searchDocuments(q, limit = 10) {
+    return request(`/analytics/search?q=${enc(q)}&limit=${limit}`)
+  },
+
   // POST /users  {username, password}
   createUser(username, password) {
     return request('/users', jsonBody('POST', { username, password }))

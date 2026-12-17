@@ -92,10 +92,5 @@ def test_parse_pdf(pdf_bytes):
     assert "hello from a pdf" in _parse_pdf(pdf_bytes)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="`Document` is imported from docx and then from app.models.document; "
-    "the second import wins, so this calls the SQLAlchemy model",
-)
 def test_parse_docx_skips_blank_paragraphs(docx_bytes):
     assert _parse_docx(docx_bytes) == "hello from a docx\nsecond paragraph"

@@ -49,11 +49,6 @@ def test_type_is_detected_from_content_not_extension(client, pdf_bytes):
     assert body["source_type"] == "PDF"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="document_service imports `Document` twice: the SQLAlchemy model "
-    "replaces python-docx's Document, so _parse_docx calls the wrong class",
-)
 def test_upload_docx(client, docx_bytes):
     res = upload(client, "letter.docx", docx_bytes)
 
@@ -252,11 +247,45 @@ def test_delete_document(client):
     assert client.get("/documents/directory").json()["total"] == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the `raise HTTPException(404)` at the end of delete_document was "
-    "removed in the uncommitted changes, so a miss now returns 200 null",
-)
 def test_delete_missing_document_returns_404(client):
     res = client.delete("/documents", params={"filename": "never-uploaded.txt"})
+
     assert res.status_code == 404
+    assert res.json() == {"detail": "Document not found"}
+
+
+def test_delete_removes_file_from_storage(client, storage_dir):
+    upload(client, "bye.txt", b"x")
+
+    client.delete("/documents", params={"filename": "bye.txt"})
+
+    assert list(storage_dir.iterdir()) == []
+
+
+def test_delete_succeeds_when_file_already_gone(client, storage_dir):
+    rel_path = upload(client, "bye.txt", b"x").json()["rel_path"]
+    (storage_dir / rel_path).unlink()
+
+    res = client.delete("/documents", params={"filename": "bye.txt"})
+
+    assert res.status_code == 204
+
+
+def test_delete_never_touches_files_outside_storage(client, db_session, storage_dir):
+    secret = storage_dir.parent / "secret.txt"
+    secret.write_text("keep me")
+    db_session.add(
+        Document(
+            filename="evil.txt",
+            source_type="TXT",
+            word_count=0,
+            rel_path="../secret.txt",
+            text="",
+        )
+    )
+    db_session.commit()
+
+    res = client.delete("/documents", params={"filename": "evil.txt"})
+
+    assert res.status_code == 204  # the row is removed...
+    assert secret.read_text() == "keep me"  # ...but the outside file is not
