@@ -27,7 +27,7 @@ pip reads this file whenever you run the venv's pip, either with the venv activa
 
 | Task | Command (venv active) |
 |---|---|
-| install from the requirements files | `pip install -r requirements-dev.txt -r requirements-extra.txt` |
+| install from the requirements files | `pip install -r requirements-dev.txt` |
 | editable install of your own project (once you add a `pyproject.toml`) | `pip install -e .`, which works offline with the setuptools or hatchling backends |
 | **online:** save a new package for offline use | `PIP_NO_INDEX=false pip wheel -w offline/wheels/macos-arm64 <package>` |
 | **online:** install straight from PyPI | `PIP_NO_INDEX=false pip install <package>` |
@@ -40,7 +40,7 @@ pip reads this file whenever you run the venv's pip, either with the venv activa
 deactivate 2>/dev/null; rm -rf .venv
 python3.14 -m venv .venv
 .venv/bin/pip install --no-index --find-links offline/wheels/macos-arm64 \
-    -r requirements-dev.txt -r requirements-extra.txt
+    -r requirements-dev.txt
 printf '[global]\nno-index = true\nfind-links = %s/offline/wheels/macos-arm64\ndisable-pip-version-check = true\n' "$PWD" > .venv/pip.conf
 ```
 

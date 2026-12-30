@@ -1,0 +1,50 @@
+services:
+  frontend: 
+    image: mysite-frontend
+    container_name: mysite-frontend
+    pull_policy: never
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      -  5173:5173
+    environment:
+      API_PROXY_TARGET: http://backend:80
+    depends_on:
+      - backend
+
+  backend:
+    image: mysite-backend
+    container_name: mysite-backend
+    pull_policy: never
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - 80:8000
+    environment:
+      DATABASE_URL: postgresql://dataminer:dataminer@db:5432/dataminer
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    container_name: mysite-db
+    environment:
+      POSTGRES_USER: dataminer
+      POSTGRES_PASSWORD: dataminer
+      POSTGRES_DB: dataminer
+    volumes:
+      - pgdata:/var/lib/postgresql
+    ports:
+      - 5433:5432
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dataminer", "-d", "dataminer"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:

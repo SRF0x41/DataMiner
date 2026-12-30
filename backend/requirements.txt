@@ -35,6 +35,10 @@ filetype                     # sniff file types from magic bytes (no libmagic ne
 langdetect                   # language detection (set DetectorFactory.seed = 0 for repeatable results)
 yake                         # unsupervised keyword extraction
 scikit-learn                 # TF-IDF, clustering, classification
+textstat                     # readability scores
+spacy                        # named entities (people, orgs, places, dates)
+# spaCy's English model is not on PyPI, so it is installed from its GitHub release:
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 
 # --- Calling other APIs -------------------------------------------------------------
 httpx                        # sync + async HTTP client
